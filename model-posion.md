@@ -1,1 +1,2 @@
-Welcome to the paper_reading wiki!
+# FLDetector: Defending Federated Learning Against Model Poisoning Attacks via Detecting Malicious Clients
+<img width="792" alt="image" src="https://user-images.githubusercontent.com/52590073/194706911-8257aab4-186c-4196-9567-ec1a1e4b924d.png">
