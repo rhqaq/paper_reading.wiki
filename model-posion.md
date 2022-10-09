@@ -71,3 +71,9 @@ three benchmark datasets.
 <img width="1211" alt="image" src="https://user-images.githubusercontent.com/52590073/194755183-c1c38a59-2e11-4299-bc6a-c15bd8684529.png">
 * 在模型学习表现上，我们的方法能达到较好的训练效果
 <img width="1215" alt="image" src="https://user-images.githubusercontent.com/52590073/194755301-746dad65-8fac-4356-82be-5e255aa7fec6.png">
+
+## 总结
+
+1. 利用client更新模型的一致性情况来检验恶意用户
+2. 实验表明了方法的优越性
+3. 不足是场景缺少用户的动态加入
