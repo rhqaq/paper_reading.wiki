@@ -10,9 +10,13 @@
 
 ## 贡献
 <img width="581" alt="image" src="https://user-images.githubusercontent.com/52590073/201516931-417d0347-c237-46e3-862b-c330ac5af5d3.png">
+
 1. Unified View for Modularized and Flexible Programming. 基于FederatedScope
+
 2. Unified and Comprehensive Benchmarks. GraphDataZoo(多种图数据集分割机制）和GNNModelZoo（多种SOTA FGL算法）
+
 3. Efficient and Automated Model Tuning. 自动调参模块以及个性化学习调参
+
 4. Privacy Attacks and Defence. 第一个增加了攻击模块的库；图联邦学习还需要共享额外的node embeddings和neighbor generator；防御功能封装为插件
 
 * We utilize FS-G to conduct extensive experimental studies to validate the implementation correctness, verify its efficacy, and
