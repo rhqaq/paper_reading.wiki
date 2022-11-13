@@ -21,32 +21,26 @@ better understanding the characteristics of FGL.
 * We have open-sourced FS-G for the community, which we believe can ease the innovation of FGL algorithms, promote their applications, and benefit more real-world business.
 
 ## GNN联邦学习特点
-![Uploading image.png…]()
+<img width="612" alt="image" src="https://user-images.githubusercontent.com/52590073/201516955-b5c9ab7f-354d-485e-bb49-3010b78ad8bd.png">
 
-* 参与联邦学习的用户数在联邦学习过程中不会增加。
-* 参与方拥有本地数据集Di
-* 参与方本地训练后将参数更新梯度发送给server，得到每一轮的global model
-<img width="141" alt="image" src="https://user-images.githubusercontent.com/52590073/194753929-971764d6-cb0b-42ef-91c2-73389fd5214b.png">
+* 一般的模型联邦学习只需要交换模型参数，GNN还需要交换node embedding和neighbor信息
+* FS-G将所有交换都视为发送消息，利于实现SOTA的FGL
 
-## 提出的算法FLDETECTOR
+## GraphDataZoo
+方便研究人员构造分布式数据
 
-* 基于 Cauchy mean value theorem 得到梯度和参数的转换关系
-<img width="573" alt="image" src="https://user-images.githubusercontent.com/52590073/194754011-3025bc44-4d6f-4b92-9cef-05e0c6906050.png">
+(1) Node-level task: Each instance is a node which is associated with its label. To make prediction for a node, its 𝑘-hop neighborhood is often considered as the input to a GNN. 
 
-* 利用L-BFGS算法估算 integrated Hessian Ht
-<img width="576" alt="image" src="https://user-images.githubusercontent.com/52590073/194754071-2956b95c-e213-46be-9254-e2adcd5d5484.png">
-<img width="332" alt="image" src="https://user-images.githubusercontent.com/52590073/194754104-f447d9ad-240f-484f-8159-568293c116ef.png">
+(2) Link-level task: The goal is to predict whether any given node pair is connected or the label of each given link (e.g., the rating a user assigns to an item). 
 
-* 基于这个参数和梯度转换关系，假设Hessian在所有client中统一，预测真实的client得到的梯度
-<img width="570" alt="image" src="https://user-images.githubusercontent.com/52590073/194754190-3224e384-8b2a-4048-aa1d-d0d780ea1297.png">
+(3) Graphlevel task: Each instance is an individual graph which is associated with its label. For the link/node-level tasks, transductive setting is prevalent, where both the labeled and unlabeled links/nodes appear in the same graph. As for the graph-level task, a standalone dataset often consists of a collection of graphs.
 
-* 设计了Suspicious score这一指标，是前N次联邦学习轮次的预测真实梯度和实际梯度的欧几里得距离
-<img width="585" alt="image" src="https://user-images.githubusercontent.com/52590073/194754371-c3bfddf0-5a27-4784-923b-477a6501cb9e.png">
-<img width="160" alt="image" src="https://user-images.githubusercontent.com/52590073/194754391-840c9153-a115-4190-b9bf-d74d66117795.png">
+* 联邦学习要求数据是分散的，这需要把现有的图数据拆成独立的几份数据。
+* 对于节点/链接级的任务，每个客户端应该持有一个子图。
+* 对于图级任务，每个客户端应该持有所有图的一个子集。
+* Some splitters split a given dataset by specific meta data or the node attribute value, expecting to simulate realistic FL scenarios. 
 
-* 利用Gap Statistics计算所有的Suspicious score是否能通过k-mean划分成两组，划分两组后，平均s大的组内client都是恶意用户
-<img width="590" alt="image" src="https://user-images.githubusercontent.com/52590073/194754513-13cbde85-eeb5-429f-bbd3-d1ebf6ea692b.png">
-
+Some other splitters are designed to provide various non-i.i.d.ness, including covariate shift, concept drift, and prior probability shift
 ## 复杂度分析
 
 * 额外存储复杂度
