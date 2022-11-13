@@ -53,10 +53,15 @@ better understanding the characteristics of FGL.
 为不同级别的任务指定的模型将会遇到异构的输入和/或输出，因此需要不同的体系结构。
 有四种类的neural network model
 (1) Encoder: embeds the raw node attributes or edge attributes, e.g., atom encoder and bond encoder. 
+
 (2) GNN: learns discriminative representations for the nodes from their original representations (raw or encoded) and the graph structures.
+
 (3) Decoder: recovers these hidden representations back into original node attributes or adjacency relationships.
+
 (4) Readout: aggregates node representations into a graph representation, e.g., the mean pooling
+
 有各种变体， such as GPR-GNN
+
 用户可以构造库内包含的GNN以外的模型
 
 ## 调参模块
@@ -75,7 +80,13 @@ better understanding the characteristics of FGL.
 ## 实验
 我们利用FS-G进行了广泛的实验，目的是验证FS-G的实现正确性，为长期以来需要的FGL建立基准。
 
-在本研究中，我们考虑了三种不同的设置： (1)本地：每个客户端都用其数据训练一个GNN模型。(2) FGL：FedAvg、FedOpt和FedProx被用于协作训练GNN模型。(3)全局：在完整的数据集上训练一个GNN模型。
+在本研究中，我们考虑了三种不同的设置： 
+
+(1)本地：每个客户端都用其数据训练一个GNN模型。
+
+(2) FGL：FedAvg、FedOpt和FedProx被用于协作训练GNN模型。
+
+(3)全局：在完整的数据集上训练一个GNN模型。
 
 ### Node-level Tasks
 模型：GCN, GraphSage, GAT, and GPR-GNN
