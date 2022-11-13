@@ -84,6 +84,7 @@ better understanding the characteristics of FGL.
 ###  Graph-level Tasks
 <img width="1125" alt="image" src="https://user-images.githubusercontent.com/52590073/201519400-f779a554-776a-4fc1-a7e0-1bc24a7fc632.png">
 出现了fedavg不如local训练的结果，因为noniid问题严重
+
 ## 总结
 
 1. 我们实现了一个FGL软件包，FS-G，以促进FGL的研究和应用
