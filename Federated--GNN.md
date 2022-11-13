@@ -9,8 +9,7 @@
 
 
 ## 贡献
-<img width="546" alt="image" src="https://user-images.githubusercontent.com/52590073/201514051-fb1e4bc8-bada-4767-b092-843e11df7dda.png">
-
+<img width="581" alt="image" src="https://user-images.githubusercontent.com/52590073/201516931-417d0347-c237-46e3-862b-c330ac5af5d3.png">
 1. Unified View for Modularized and Flexible Programming. 基于FederatedScope
 2. Unified and Comprehensive Benchmarks. GraphDataZoo(多种图数据集分割机制）和GNNModelZoo（多种SOTA FGL算法）
 3. Efficient and Automated Model Tuning. 自动调参模块以及个性化学习调参
@@ -21,7 +20,8 @@ better understanding the characteristics of FGL.
 * Furthermore, we employ FS-G to serve three real-world E-commerce scenarios, and the collaboratively learned GNN outperforms their locally learned counterparts, which confirms the business value of FS-G. 
 * We have open-sourced FS-G for the community, which we believe can ease the innovation of FGL algorithms, promote their applications, and benefit more real-world business.
 
-## 问题假设
+## GNN联邦学习特点
+![Uploading image.png…]()
 
 * 参与联邦学习的用户数在联邦学习过程中不会增加。
 * 参与方拥有本地数据集Di
