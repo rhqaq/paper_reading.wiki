@@ -39,50 +39,53 @@ better understanding the characteristics of FGL.
 * 对于节点/链接级的任务，每个客户端应该持有一个子图。
 * 对于图级任务，每个客户端应该持有所有图的一个子集。
 * Some splitters split a given dataset by specific meta data or the node attribute value, expecting to simulate realistic FL scenarios. 
+* Some other splitters are designed to provide various non-i.i.d.ness, including covariate shift, concept drift, and prior probability shift
 
-Some other splitters are designed to provide various non-i.i.d.ness, including covariate shift, concept drift, and prior probability shift
-## 复杂度分析
+还提供了实验数据集
+<img width="543" alt="image" src="https://user-images.githubusercontent.com/52590073/201517961-ee6764ef-5872-4a2b-9efb-748c890f2358.png">
 
-* 额外存储复杂度
-<img width="69" alt="image" src="https://user-images.githubusercontent.com/52590073/194754621-446d4c23-17f7-4cb2-8236-7fa3fce432cc.png">
+## GNNModelZoo
 
-* 额外计算复杂度，主要取决于p（模型参数数量）
-<img width="590" alt="image" src="https://user-images.githubusercontent.com/52590073/194754578-52860785-899f-4608-8904-eb12e46f35b2.png">
+为不同级别的任务指定的模型将会遇到异构的输入和/或输出，因此需要不同的体系结构。
+有四种类的neural network model
+(1) Encoder: embeds the raw node attributes or edge attributes, e.g., atom encoder and bond encoder. 
+(2) GNN: learns discriminative representations for the nodes from their original representations (raw or encoded) and the graph structures.
+(3) Decoder: recovers these hidden representations back into original node attributes or adjacency relationships.
+(4) Readout: aggregates node representations into a graph representation, e.g., the mean pooling
+有各种变体， such as GPR-GNN
+用户可以构造库内包含的GNN以外的模型
 
-* 额外开销可以接受，不影响client只增加server的负担
+## 调参模块
+由于联邦学习会进行很多次通信，每次参数调试都需要较大的成本
 
-## 理论证明
-证明了恶意用户的s期望大于正常用户的s期望
-<img width="69" alt="image" src="https://user-images.githubusercontent.com/52590073/194754707-910f9fe3-c3ec-475b-9759-46f96d13cfb3.png">
-<img width="69" alt="image" src="https://user-images.githubusercontent.com/52590073/194754714-7aef5f96-ac9e-4042-babb-e5477fba8afa.png">
+*  应用multi-fidelity HPO
+* (1)为每次试验制作有限的FL轮，而不是一个完整的FL课程；(2)在每一轮中抽取一小部分客户，如𝐾（𝐾≪𝑁）。
 
-## Adaptive Attacks
-攻击者可以引入梯度差来正则化他们的攻击模型
-<img width="533" alt="image" src="https://user-images.githubusercontent.com/52590073/194754759-8f9290d3-a546-4571-88ef-b59fb641107d.png">
+<img width="559" alt="image" src="https://user-images.githubusercontent.com/52590073/201518685-473fc68f-a195-4d5e-ba4a-c52668388f5f.png">
+
+允许每个client采用个性化的本地模型，并能提示client是否改采用个性化处理
+
+## OFF-THE-SHELF ATTACK AND DEFENCE ABILITIES
+研究者可以在实验中选取攻击方式和防御方式，来评估联邦学习隐私保护能力
 
 ## 实验
+我们利用FS-G进行了广泛的实验，目的是验证FS-G的实现正确性，为长期以来需要的FGL建立基准。
 
-### 数据和模型结构
-* MNIST, CIFAR10, and FEMNIST
-* MNIST和FEMNIST用图所示模型，CIFAR10用ResNet20
-<img width="489" alt="image" src="https://user-images.githubusercontent.com/52590073/194754931-df7f2246-8d4a-4316-87f6-29c07cf466fd.png">
+在本研究中，我们考虑了三种不同的设置： (1)本地：每个客户端都用其数据训练一个GNN模型。(2) FGL：FedAvg、FedOpt和FedProx被用于协作训练GNN模型。(3)全局：在完整的数据集上训练一个GNN模型。
 
-### 攻击方法
-<img width="560" alt="image" src="https://user-images.githubusercontent.com/52590073/194755010-ab4873e1-b96e-4314-b128-94807bdc5f70.png">
+### Node-level Tasks
+模型：GCN, GraphSage, GAT, and GPR-GNN
+按社区和随机两种方式分割数据集
+<img width="1131" alt="image" src="https://user-images.githubusercontent.com/52590073/201519142-0d61b489-b6d4-4fa2-b928-c28a71cc527a.png">
 
-### 实验结果
+### Link-level Tasks.
+<img width="1131" alt="image" src="https://user-images.githubusercontent.com/52590073/201519280-f93a2a7b-7e14-4225-bf10-63194a093a9a.png">
 
-* 评价指标
-<img width="568" alt="image" src="https://user-images.githubusercontent.com/52590073/194755318-d92ecbe8-5a46-4d74-a3ea-83013c13d2e6.png">
-
-* 和其他防御方法在识别恶意用户效果上，我们提出的方法效果最好
-<img width="1211" alt="image" src="https://user-images.githubusercontent.com/52590073/194755183-c1c38a59-2e11-4299-bc6a-c15bd8684529.png">
-
-* 在模型学习表现上，我们的方法能达到较好的训练效果
-<img width="1215" alt="image" src="https://user-images.githubusercontent.com/52590073/194755301-746dad65-8fac-4356-82be-5e255aa7fec6.png">
-
+###  Graph-level Tasks
+<img width="1125" alt="image" src="https://user-images.githubusercontent.com/52590073/201519400-f779a554-776a-4fc1-a7e0-1bc24a7fc632.png">
+出现了fedavg不如local训练的结果，因为noniid问题严重
 ## 总结
 
-1. 利用client更新模型的一致性情况来检验恶意用户
-2. 实验表明了方法的优越性
-3. 不足是场景缺少用户的动态加入
+1. 我们实现了一个FGL软件包，FS-G，以促进FGL的研究和应用
+2. 利用FS-G，FGL算法可以以统一的方式表示，根据全面和统一的基准进行验证，并进一步有效地调优
+3. 同时，FS-G提供了丰富的插件攻击和防御工具，来评估感兴趣的FGL算法的隐私泄漏水平。
