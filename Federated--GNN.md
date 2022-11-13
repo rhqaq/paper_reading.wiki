@@ -1,18 +1,25 @@
-# FLDetector: Defending Federated Learning Against Model Poisoning Attacks via Detecting Malicious Clients
-<img width="792" alt="image" src="https://user-images.githubusercontent.com/52590073/194706911-8257aab4-186c-4196-9567-ec1a1e4b924d.png">
+# FederatedScope-GNN: Towards a Unified, Comprehensive and Efficient Package for Federated Graph Learning
+<img width="885" alt="image" src="https://user-images.githubusercontent.com/52590073/201513821-e4a73959-edca-4f09-b07e-1f17cc60677b.png">
 
 ## 背景
 
-* 联邦学习是多个用户参与的活动，很容易面临恶意用户的问题，本文关注的是恶意用户带来的模型中毒问题(model poisoning attack)
-* 过去的工作主要有两类，一类是拜占庭式防御，一类是找出恶意用户并删去。第一类的不足就是无法直接找出恶意用户，在恶意用户规模较大时失效。第二类方面目前还需要引入一个参考数据集，这对于联邦学习很多场景是很难做到的。
+* 联邦学习是在CV和NLP领域发挥了很多作用，但在图学习任务中的研究还比较少
+* 目前的联邦学习框架或者说库没有支持GNN的
+* 做图联邦学习缺乏统一的库，会增加不必要的开发和研究成本
+
 
 ## 贡献
+<img width="546" alt="image" src="https://user-images.githubusercontent.com/52590073/201514051-fb1e4bc8-bada-4767-b092-843e11df7dda.png">
 
-1. We perform a systematic study on defending FL against model poisoning attacks via detecting malicious clients.
-2. We propose FLDetector, an unsupervised method, to detect malicious clients via checking the consistency between the
-received and predicted model updates of clients.
-3. We empirically evaluate FLDetector against multiple state-of-the-art model poisoning attacks and adaptive attacks on
-three benchmark datasets.
+1. Unified View for Modularized and Flexible Programming. 基于FederatedScope
+2. Unified and Comprehensive Benchmarks. GraphDataZoo(多种图数据集分割机制）和GNNModelZoo（多种SOTA FGL算法）
+3. Efficient and Automated Model Tuning. 自动调参模块以及个性化学习调参
+4. Privacy Attacks and Defence. 第一个增加了攻击模块的库；图联邦学习还需要共享额外的node embeddings和neighbor generator；防御功能封装为插件
+
+* We utilize FS-G to conduct extensive experimental studies to validate the implementation correctness, verify its efficacy, and
+better understanding the characteristics of FGL. 
+* Furthermore, we employ FS-G to serve three real-world E-commerce scenarios, and the collaboratively learned GNN outperforms their locally learned counterparts, which confirms the business value of FS-G. 
+* We have open-sourced FS-G for the community, which we believe can ease the innovation of FGL algorithms, promote their applications, and benefit more real-world business.
 
 ## 问题假设
 
