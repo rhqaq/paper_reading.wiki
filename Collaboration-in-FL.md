@@ -77,6 +77,7 @@ stable coalition中的任何客户都无法再得到更好的合作方式。给�
 * 利用超网（用另一个网络生成一个网络的参数）得到帕累托模型M
 
 <img width="625" alt="image" src="https://user-images.githubusercontent.com/52590073/206169436-2035cdaa-e63d-4bbe-8e68-6540c7ad7e0b.png">
+
 * 𝒅中非零的序号就是要合作的client编号
 
 ## 实验
