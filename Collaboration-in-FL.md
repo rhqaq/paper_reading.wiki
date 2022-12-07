@@ -4,47 +4,57 @@
 
 ## 背景
 
-* 联邦学习是在CV和NLP领域发挥了很多作用，但在图学习任务中的研究还比较少
-* 目前的联邦学习框架或者说库没有支持GNN的
-* 做图联邦学习缺乏统一的库，会增加不必要的开发和研究成本
+* 医院直接进行联邦学习，当与具有非常不同患者群体的医院合作时，模型的性能可能会降低。这是样本分布造成的差异
+* 联邦学习合作不是越多client越好的
+* collaboration equilibrium ：没有其他的联盟设置可以使任何个人客户受益更多（例如，获得更好的模型性能）
+* 将所有的client看作一张图，将图分割成不重叠的子图，子图里的client进行联邦学习合作每个个体效益最大
 
 
 ## 贡献
-<img width="581" alt="image" src="https://user-images.githubusercontent.com/52590073/201516931-417d0347-c237-46e3-862b-c330ac5af5d3.png">
+<img width="1257" alt="image" src="https://user-images.githubusercontent.com/52590073/206140244-fcdb831c-7e81-41a9-86da-9bfa6be3a656.png">
+benefit graph： 节点是参与合作的client，j->i的边代表j是I的必要合作者
+不断寻找stable coalitions（强连通分量）并移除
 
-1. Unified View for Modularized and Flexible Programming. 基于FederatedScope
+1. 基于Pareto optimization为网络中的每个客户端确定必要的协作者，以实现其最大的效用
 
-2. Unified and Comprehensive Benchmarks. GraphDataZoo(多种图数据集分割机制）和GNNModelZoo（多种SOTA FGL算法）
+2. 公用数据集和现实数据集验证了方法的有效性
 
-3. Efficient and Automated Model Tuning. 自动调参模块以及个性化学习调参
+3. 开源了代码 https://github.com/cuis15/learning-to-collaborate
 
-4. Privacy Attacks and Defence. 第一个增加了攻击模块的库；图联邦学习还需要共享额外的node embeddings和neighbor generator；防御功能封装为插件
 
-* We utilize FS-G to conduct extensive experimental studies to validate the implementation correctness, verify its efficacy, and
-better understanding the characteristics of FGL. 
-* Furthermore, we employ FS-G to serve three real-world E-commerce scenarios, and the collaboratively learned GNN outperforms their locally learned counterparts, which confirms the business value of FS-G. 
-* We have open-sourced FS-G for the community, which we believe can ease the innovation of FGL algorithms, promote their applications, and benefit more real-world business.
+## 问题定义
+OSC定义
+<img width="563" alt="image" src="https://user-images.githubusercontent.com/52590073/206150722-6360830b-6255-4d8c-9704-140e9eb2b77d.png">
 
-## GNN联邦学习特点
-<img width="612" alt="image" src="https://user-images.githubusercontent.com/52590073/201516955-b5c9ab7f-354d-485e-bb49-3010b78ad8bd.png">
+<img width="628" alt="image" src="https://user-images.githubusercontent.com/52590073/206149393-15a0be39-c8bc-4f87-bf55-956e820ab888.png">
+* coalition： C 子图里的所有client只和其中的其他client合作才能达到最好表现
+* 每个client I都试图组成最好的C，这就使得合作图发成了几个不重叠的子图
 
-* 一般的模型联邦学习只需要交换模型参数，GNN还需要交换node embedding和neighbor信息
-* FS-G将所有交换都视为发送消息，利于实现SOTA的FGL
+何为collaboration equilibrium (CE)？
+<img width="616" alt="image" src="https://user-images.githubusercontent.com/52590073/206153594-2685ddc4-8884-4a1a-9ca8-29be71721052.png">
 
-## GraphDataZoo
-方便研究人员构造分布式数据
+内部协议
 
-(1) Node-level task: Each instance is a node which is associated with its label. To make prediction for a node, its 𝑘-hop neighborhood is often considered as the input to a GNN. 
+* 所有的子集合都能因为加入C取得收益
+* 总会存在一个I离开C，当C中的一个子集合C‘分割离C
+<img width="623" alt="image" src="https://user-images.githubusercontent.com/52590073/206154048-43f34926-8d14-4a9c-9d89-15516204acdd.png">
 
-(2) Link-level task: The goal is to predict whether any given node pair is connected or the label of each given link (e.g., the rating a user assigns to an item). 
+外部协议
 
-(3) Graphlevel task: Each instance is an individual graph which is associated with its label. For the link/node-level tasks, transductive setting is prevalent, where both the labeled and unlabeled links/nodes appear in the same graph. As for the graph-level task, a standalone dataset often consists of a collection of graphs.
+* 另外的子集合无法带来更好的收益
 
-* 联邦学习要求数据是分散的，这需要把现有的图数据拆成独立的几份数据。
-* 对于节点/链接级的任务，每个客户端应该持有一个子图。
-* 对于图级任务，每个客户端应该持有所有图的一个子集。
-* Some splitters split a given dataset by specific meta data or the node attribute value, expecting to simulate realistic FL scenarios. 
-* Some other splitters are designed to provide various non-i.i.d.ness, including covariate shift, concept drift, and prior probability shift
+## 解决算法
+iterative graph-theory-based method： 目的是达到CE
+
+穷尽所有分割方法的计算量是指数级的，本文提出了几何级的策略
+
+* 找出stable coalition 
+<img width="626" alt="image" src="https://user-images.githubusercontent.com/52590073/206157825-6f602317-0863-45e8-8bc8-1c939bb3fcea.png">
+<img width="588" alt="image" src="https://user-images.githubusercontent.com/52590073/206157867-ac0ac3d9-9f73-4c4d-a6ab-eabeb70891ca.png">
+stable coalition中的任何客户都无法再得到更好的合作方式。给定客户们的benefit graph(BG),stable coalition属于BG的强连通分量
+* 利用Tarjan算法，时间复杂度O(V+E),找到所有的强连通分量，根据条件判断是非为stable coalition
+<img width="620" alt="image" src="https://user-images.githubusercontent.com/52590073/206160258-79e4fc5c-012d-430b-b499-06035627dcfc.png">
+
 
 还提供了实验数据集
 <img width="543" alt="image" src="https://user-images.githubusercontent.com/52590073/201517961-ee6764ef-5872-4a2b-9efb-748c890f2358.png">
