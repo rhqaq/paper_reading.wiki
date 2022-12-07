@@ -23,16 +23,18 @@ benefit graph： 节点是参与合作的client，j->i的边代表j是I的必要
 
 
 ## 问题定义
-OSC定义
+optimal collaborator set（OCS）定义： I的最好的合作网络
 
 <img width="563" alt="image" src="https://user-images.githubusercontent.com/52590073/206150722-6360830b-6255-4d8c-9704-140e9eb2b77d.png">
 
+I加入OCS能达到最好效果，OSC中每个client都对I有帮助，图中的egde i->j 代表i属于j的OCS， OSC用图benefit graph (BG)表示。
 <img width="628" alt="image" src="https://user-images.githubusercontent.com/52590073/206149393-15a0be39-c8bc-4f87-bf55-956e820ab888.png">
 
 * coalition： C 子图里的所有client只和其中的其他client合作才能达到最好表现
 * 每个client I都试图组成最好的C，这就使得合作图发成了几个不重叠的子图
 
 何为collaboration equilibrium (CE)？
+
 <img width="616" alt="image" src="https://user-images.githubusercontent.com/52590073/206153594-2685ddc4-8884-4a1a-9ca8-29be71721052.png">
 
 内部协议
@@ -48,73 +50,44 @@ OSC定义
 ## 解决算法
 iterative graph-theory-based method： 目的是达到CE
 
-穷尽所有分割方法的计算量是指数级的，本文提出了几何级的策略
+(1) 在给定的Benefit Graph（BG）中达到Collaboration Equilibrium（CE），穷尽所有分割方法的计算量是指数级的，本文提出了几何级的策略
 
 * 找出stable coalition 
+
 <img width="626" alt="image" src="https://user-images.githubusercontent.com/52590073/206157825-6f602317-0863-45e8-8bc8-1c939bb3fcea.png">
+
 <img width="588" alt="image" src="https://user-images.githubusercontent.com/52590073/206157867-ac0ac3d9-9f73-4c4d-a6ab-eabeb70891ca.png">
+
 stable coalition中的任何客户都无法再得到更好的合作方式。给定客户们的benefit graph(BG),stable coalition属于BG的强连通分量
 * 利用Tarjan算法，时间复杂度O(V+E),找到所有的强连通分量，根据条件判断是非为stable coalition
 <img width="620" alt="image" src="https://user-images.githubusercontent.com/52590073/206160258-79e4fc5c-012d-430b-b499-06035627dcfc.png">
 
+(2) 如何建立Benefit Graph
 
-还提供了实验数据集
-<img width="543" alt="image" src="https://user-images.githubusercontent.com/52590073/201517961-ee6764ef-5872-4a2b-9efb-748c890f2358.png">
 
-## GNNModelZoo
+* 建立BG就是找出每个client应该合作的对象，合作方式有2^(N-1)种，也是难以遍历的
+* 通过Specific Pareto Optimization（SPO）
+* learn a Pareto model given the weight of all clients 𝒅
+* optimize the weight vector 𝒅 to search for a best model 𝑀∗ (𝐼𝑖) by gradient descent.
 
-为不同级别的任务指定的模型将会遇到异构的输入和/或输出，因此需要不同的体系结构。
-有四种类的neural network model
-(1) Encoder: embeds the raw node attributes or edge attributes, e.g., atom encoder and bond encoder. 
+帕累托最优：在一定资源条件下，不存在另一种分配方式，使得某个个体利益增加而其他个体利益不受损失
 
-(2) GNN: learns discriminative representations for the nodes from their original representations (raw or encoded) and the graph structures.
+<img width="633" alt="image" src="https://user-images.githubusercontent.com/52590073/206167355-fcfbf6f0-571f-4410-8c6f-947d029d4e21.png">
 
-(3) Decoder: recovers these hidden representations back into original node attributes or adjacency relationships.
+* 利用超网（用另一个网络生成一个网络的参数）得到帕累托模型M
 
-(4) Readout: aggregates node representations into a graph representation, e.g., the mean pooling
-
-有各种变体， such as GPR-GNN
-
-用户可以构造库内包含的GNN以外的模型
-
-## 调参模块
-由于联邦学习会进行很多次通信，每次参数调试都需要较大的成本
-
-*  应用multi-fidelity HPO
-* (1)为每次试验制作有限的FL轮，而不是一个完整的FL课程；(2)在每一轮中抽取一小部分客户，如𝐾（𝐾≪𝑁）。
-
-<img width="559" alt="image" src="https://user-images.githubusercontent.com/52590073/201518685-473fc68f-a195-4d5e-ba4a-c52668388f5f.png">
-
-允许每个client采用个性化的本地模型，并能提示client是否改采用个性化处理
-
-## OFF-THE-SHELF ATTACK AND DEFENCE ABILITIES
-研究者可以在实验中选取攻击方式和防御方式，来评估联邦学习隐私保护能力
+<img width="625" alt="image" src="https://user-images.githubusercontent.com/52590073/206169436-2035cdaa-e63d-4bbe-8e68-6540c7ad7e0b.png">
+* 𝒅中非零的序号就是要合作的client编号
 
 ## 实验
-我们利用FS-G进行了广泛的实验，目的是验证FS-G的实现正确性，为长期以来需要的FGL建立基准。
 
-在本研究中，我们考虑了三种不同的设置： 
+(1) 和穷举法对比显示帕累托方法的有效性
 
-(1)本地：每个客户端都用其数据训练一个GNN模型。
+<img width="644" alt="image" src="https://user-images.githubusercontent.com/52590073/206173232-0aa26409-ad4a-468a-a059-bc2a9280e9e5.png">
 
-(2) FGL：FedAvg、FedOpt和FedProx被用于协作训练GNN模型。
+(2) 使用CE理论进行联邦学习验证了模型效果提高
 
-(3)全局：在完整的数据集上训练一个GNN模型。
+<img width="920" alt="image" src="https://user-images.githubusercontent.com/52590073/206173497-0e0ae13b-97a2-4d19-ab5a-806e9f76e6d2.png">
 
-### Node-level Tasks
-模型：GCN, GraphSage, GAT, and GPR-GNN
-按社区和随机两种方式分割数据集
-<img width="1131" alt="image" src="https://user-images.githubusercontent.com/52590073/201519142-0d61b489-b6d4-4fa2-b928-c28a71cc527a.png">
 
-### Link-level Tasks.
-<img width="1131" alt="image" src="https://user-images.githubusercontent.com/52590073/201519280-f93a2a7b-7e14-4225-bf10-63194a093a9a.png">
 
-###  Graph-level Tasks
-<img width="1125" alt="image" src="https://user-images.githubusercontent.com/52590073/201519400-f779a554-776a-4fc1-a7e0-1bc24a7fc632.png">
-出现了fedavg不如local训练的结果，因为noniid问题严重
-
-## 总结
-
-1. 我们实现了一个FGL软件包，FS-G，以促进FGL的研究和应用
-2. 利用FS-G，FGL算法可以以统一的方式表示，根据全面和统一的基准进行验证，并进一步有效地调优
-3. 同时，FS-G提供了丰富的插件攻击和防御工具，来评估感兴趣的FGL算法的隐私泄漏水平。
