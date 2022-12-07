@@ -24,9 +24,11 @@ benefit graph： 节点是参与合作的client，j->i的边代表j是I的必要
 
 ## 问题定义
 OSC定义
+
 <img width="563" alt="image" src="https://user-images.githubusercontent.com/52590073/206150722-6360830b-6255-4d8c-9704-140e9eb2b77d.png">
 
 <img width="628" alt="image" src="https://user-images.githubusercontent.com/52590073/206149393-15a0be39-c8bc-4f87-bf55-956e820ab888.png">
+
 * coalition： C 子图里的所有client只和其中的其他client合作才能达到最好表现
 * 每个client I都试图组成最好的C，这就使得合作图发成了几个不重叠的子图
 
