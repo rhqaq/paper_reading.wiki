@@ -89,5 +89,8 @@ stable coalition中的任何客户都无法再得到更好的合作方式。给�
 
 <img width="920" alt="image" src="https://user-images.githubusercontent.com/52590073/206173497-0e0ae13b-97a2-4d19-ab5a-806e9f76e6d2.png">
 
+## 总结
+
+针对联邦学习中的合作问题给出了合作均衡准则，有效提高联邦学习效果
 
 
